@@ -15,10 +15,19 @@ OUTPUT_PATH = "/output/entry.txt"
 
 
 def main():
+    if not ENTRY.strip():
+        raise SystemExit("ENTRY is empty; refusing to write an empty entry")
+    if not 1 <= len(ENTRY) <= 280:
+        raise SystemExit(f"ENTRY is {len(ENTRY)} characters; must be 1-280")
     os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
     with open(OUTPUT_PATH, "w", encoding="utf-8") as f:
         f.write(ENTRY)
-    print(f"Wrote {len(ENTRY)} characters to {OUTPUT_PATH}")
+    # Read back and verify the file holds exactly what was intended.
+    with open(OUTPUT_PATH, encoding="utf-8") as f:
+        written = f.read()
+    if written != ENTRY:
+        raise SystemExit("Verification failed: /output/entry.txt does not match ENTRY")
+    print(f"Wrote {len(ENTRY)} characters to {OUTPUT_PATH} (verified)")
 
 
 if __name__ == "__main__":
